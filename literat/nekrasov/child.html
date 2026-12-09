@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Викторина по стихотворению Н. А. Некрасова «Крестьянские дети»</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+            color: #2c3e50;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #1a5276;
+            border-bottom: 3px solid #f39c12;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+            font-size: 1.6em;
+        }
+        #quiz-area {
+            margin-top: 20px;
+        }
+        .question {
+            font-size: 1.25em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #1a5276;
+            background: #eaf2f8;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 5px solid #f39c12;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #d5dbdb;
+            border-radius: 8px;
+            padding: 14px 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1.05em;
+            text-align: left;
+        }
+        .option:hover {
+            background: #eaf2f8;
+            border-color: #85c1e9;
+        }
+        .option.correct {
+            background: #d4efdf;
+            border-color: #27ae60;
+            color: #1e8449;
+            font-weight: bold;
+        }
+        .option.incorrect {
+            background: #fadbd8;
+            border-color: #e74c3c;
+            color: #922b21;
+        }
+        .feedback {
+            margin-top: 20px;
+            padding: 18px;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+        .feedback.correct {
+            background: #d4efdf;
+            color: #1e8449;
+            border-left: 5px solid #27ae60;
+        }
+        .feedback.incorrect {
+            background: #fadbd8;
+            color: #922b21;
+            border-left: 5px solid #e74c3c;
+        }
+        .explanation {
+            margin-top: 12px;
+            font-style: italic;
+            color: #566573;
+            background: #ebf5fb;
+            padding: 12px;
+            border-radius: 5px;
+            border-left: 3px solid #85c1e9;
+        }
+        #next-btn, #restart-btn {
+            display: none;
+            margin-top: 25px;
+            padding: 14px 35px;
+            background: #f39c12;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-weight: bold;
+        }
+        #next-btn:hover, #restart-btn:hover {
+            background: #e67e22;
+        }
+        #restart-btn {
+            background: #1a5276;
+        }
+        #restart-btn:hover {
+            background: #154360;
+        }
+        #score {
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-top: 25px;
+            color: #1a5276;
+            line-height: 1.8;
+        }
+        .progress {
+            text-align: right;
+            color: #7f8c8d;
+            font-size: 0.95em;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Викторина по стихотворению Н. А. Некрасова «Крестьянские дети»</h1>
+        <div id="progress" class="progress"></div>
+        <div id="quiz-area"></div>
+        <button id="next-btn">Следующий вопрос</button>
+        <button id="restart-btn">Пройти тест заново</button>
+        <div id="score"></div>
+    </div>
+
+    <script>
+        // Массив вопросов: question — текст, options — массив вариантов,
+        // correct — правильный ответ (текст), explanation — пояснение с цитатой.
+        const questions = [
+            {
+                question: "Где уснул уставший охотник, «утомлённый ходьбой по болоту»?",
+                options: ["в сарае", "на болоте", "у костра", "под мостом"],
+                correct: "в сарае",
+                explanation: "В тексте: «Забрел я в сарай и заснул глубоко»."
+            },
+            {
+                question: "Как звали собаку охотника?",
+                options: ["Финка", "Фингал", "Ссадина", "Ушиб"],
+                correct: "Фингал",
+                explanation: "В стихотворении собаку зовут Фингал: «Фингалушка скорчил серьезную мину»."
+            },
+            {
+                question: "Куда складывали крестьянские дети загубленных змей, ожидая «за подвиги славы»?",
+                options: ["на перила моста", "в лодки", "на дорогу", "на крыльцо"],
+                correct: "на перила моста",
+                explanation: "В тексте: «И клали рядком на перилы моста»."
+            },
+            {
+                question: "Под какими деревьями, густыми и старинными, отдыхали рабочие люди, проходившие мимо деревни по «большой дороге»?",
+                options: ["дубы", "берёзы", "вязы", "осины"],
+                correct: "вязы",
+                explanation: "В тексте: «Под наши густые, старинные вязы на отдых тянуло усталых людей»."
+            },
+            {
+                question: "Почему осенней порой у крестьянских детей «чернёхоньки губы»?",
+                options: ["ежевика поспела", "черника поспела", "малина поспела", "облепиха поспела"],
+                correct: "черника поспела",
+                explanation: "В тексте: «Набили оскому: черница поспела!» (черница — черника)."
+            },
+            {
+                question: "Имя «мужичка в больших сапогах, в полушубке овчинном».",
+                options: ["Фаддей", "Гриша", "Влас", "Ванюша"],
+                correct: "Влас",
+                explanation: "В тексте: «— „Так вот оно что! А как звать тебя?“ — „Власом“»."
+            },
+            {
+                question: "Каков был возраст «мужичка»?",
+                options: ["пятый миновал", "седьмой миновал", "восьмой миновал", "шестой миновал"],
+                correct: "шестой миновал",
+                explanation: "В тексте: «— „А кой тебе годик?“ — „Шестой миновал...“»."
+            },
+            {
+                question: "С какими птицами сравнил поэт испугавшихся детей?",
+                options: ["с воробьями", "с голубями", "с гусями", "с грачами"],
+                correct: "с воробьями",
+                explanation: "В тексте: «Так стаей с мякины летят воробьи»."
+            },
+            {
+                question: "На кого охотился рассказчик?",
+                options: ["на медведя", "на кабана", "на дупелей", "на зайцев"],
+                correct: "на дупелей",
+                explanation: "В тексте: «И вышли искать дупелей»."
+            },
+            {
+                question: "Что помешало представлению, устроенному собакой охотника?",
+                options: ["жара", "приход родителей", "ночь", "гроза"],
+                correct: "гроза",
+                explanation: "В тексте: «Вдруг стало темно... удар прогремел над сараем... зрители дали стречка!»"
+            }
+        ];
+
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let hasAnswered = false;
+
+        const quizArea = document.getElementById('quiz-area');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const scoreDiv = document.getElementById('score');
+        const progressDiv = document.getElementById('progress');
+
+        // Перемешивание массива (алгоритм Фишера–Йетса)
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function startQuiz() {
+            // Перемешиваем вопросы
+            currentQuestions = shuffle([...questions]);
+            currentIndex = 0;
+            score = 0;
+            hasAnswered = false;
+            scoreDiv.textContent = '';
+            restartBtn.style.display = 'none';
+            nextBtn.style.display = 'none';
+            showQuestion();
+        }
+
+        function showQuestion() {
+            if (currentIndex >= currentQuestions.length) {
+                showResult();
+                return;
+            }
+            hasAnswered = false;
+            const q = currentQuestions[currentIndex];
+
+            // Перемешиваем варианты ответов для текущего вопроса
+            const shuffledOptions = shuffle([...q.options]);
+
+            // Обновляем прогресс
+            progressDiv.textContent = `Вопрос ${currentIndex + 1} из ${currentQuestions.length}`;
+
+            // Формируем HTML
+            let html = `<div class="question">${q.question}</div><div class="options">`;
+            shuffledOptions.forEach(option => {
+                // Экранируем возможные кавычки в тексте варианта
+                const safeOption = option.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                html += `<div class="option" onclick="selectOption(this, '${safeOption}')">${option}</div>`;
+            });
+            html += `</div><div id="feedback-area"></div>`;
+            quizArea.innerHTML = html;
+
+            nextBtn.style.display = 'none';
+            restartBtn.style.display = 'none';
+        }
+
+        function selectOption(element, selectedText) {
+            if (hasAnswered) return;
+            hasAnswered = true;
+
+            const q = currentQuestions[currentIndex];
+            const feedbackArea = document.getElementById('feedback-area');
+            const options = document.querySelectorAll('.option');
+            let isCorrect = false;
+
+            // Блокируем клики по всем вариантам и подсвечиваем правильный/неправильный
+            options.forEach(opt => {
+                opt.style.pointerEvents = 'none';
+                if (opt.textContent === q.correct) {
+                    opt.classList.add('correct');
+                }
+                if (opt === element && opt.textContent !== q.correct) {
+                    opt.classList.add('incorrect');
+                }
+            });
+
+            if (selectedText === q.correct) {
+                score++;
+                isCorrect = true;
+                feedbackArea.innerHTML = `<div class="feedback correct">✅ Верно! ${q.correct}</div>`;
+            } else {
+                feedbackArea.innerHTML = `<div class="feedback incorrect">❌ Неправильно. Правильный ответ: ${q.correct}</div>`;
+            }
+
+            // Добавляем пояснение
+            feedbackArea.innerHTML += `<div class="explanation">📖 ${q.explanation}</div>`;
+
+            // Показываем кнопку «Следующий вопрос» или «Показать результат»
+            if (currentIndex === currentQuestions.length - 1) {
+                nextBtn.textContent = 'Показать результат';
+            } else {
+                nextBtn.textContent = 'Следующий вопрос';
+            }
+            nextBtn.style.display = 'inline-block';
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            if (currentIndex < currentQuestions.length) {
+                showQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            quizArea.innerHTML = '';
+            nextBtn.style.display = 'none';
+            restartBtn.style.display = 'inline-block';
+            progressDiv.textContent = '';
+            const total = currentQuestions.length;
+            let message = '';
+            if (score === total) {
+                message = '🎉 Отлично! Ты ответил на все вопросы правильно!';
+            } else if (score >= total * 0.7) {
+                message = '👍 Хороший результат! Ещё немного повтори — и будет отлично!';
+            } else {
+                message = '📚 Стоит перечитать стихотворение и попробовать снова.';
+            }
+            scoreDiv.innerHTML = `Твой результат: ${score} из ${total}.<br>${message}`;
+        }
+
+        // Обработчики кнопок
+        nextBtn.addEventListener('click', nextQuestion);
+        restartBtn.addEventListener('click', startQuiz);
+
+        // Запуск теста при загрузке страницы
+        window.onload = startQuiz;
+    </script>
+</body>
+</html>
